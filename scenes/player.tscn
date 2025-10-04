@@ -1,7 +1,10 @@
-[gd_scene load_steps=10 format=3 uid="uid://buhxp6tfg2egi"]
+[gd_scene load_steps=13 format=3 uid="uid://buhxp6tfg2egi"]
 
 [ext_resource type="Script" uid="uid://c1kqykfqn4mrc" path="res://scripts/player.gd" id="1_g2els"]
 [ext_resource type="Texture2D" uid="uid://c800xco3mx26p" path="res://assets/Galaxians007.png" id="2_g2els"]
+[ext_resource type="Script" uid="uid://jlk1q0al16vh" path="res://scripts/state_machine.gd" id="3_qhqgy"]
+[ext_resource type="Script" uid="uid://cj6nrf20lvirm" path="res://scripts/alive_state.gd" id="4_dqkch"]
+[ext_resource type="Script" uid="uid://hxassekwqefa" path="res://scripts/explode_state.gd" id="5_qlg0r"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qhqgy"]
 atlas = ExtResource("2_g2els")
@@ -70,13 +73,19 @@ sprite_frames = SubResource("SpriteFrames_ur7pv")
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
 polygon = PackedVector2Array(-2, -15, 2, -15, 6, -11, 6, -7, 10, -5, 12, -1, 12, 13, 10, 15, 2, 11, -2, 11, -10, 15, -12, 13, -12, -1, -10, -5, -6, -7, -6, -11)
 
-[node name="Controllers" type="Node" parent="."]
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("starting_state")]
+script = ExtResource("3_qhqgy")
+starting_state = NodePath("AliveState")
 
-[node name="StateMachine" type="Node" parent="Controllers"]
+[node name="AliveState" type="Node" parent="StateMachine" node_paths=PackedStringArray("explode_state")]
+script = ExtResource("4_dqkch")
+explode_state = NodePath("../ExplodeState")
+animation_name = "default"
 
-[node name="Alive" type="Node" parent="Controllers/StateMachine"]
-
-[node name="Explosion" type="Node" parent="Controllers/StateMachine"]
+[node name="ExplodeState" type="Node" parent="StateMachine" node_paths=PackedStringArray("alive_state")]
+script = ExtResource("5_qlg0r")
+alive_state = NodePath("../AliveState")
+animation_name = "explode"
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_animation_finished"]

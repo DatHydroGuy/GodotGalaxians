@@ -78,10 +78,10 @@ func _on_timer_timeout() -> void:
 	spawn_enemy_shot(Vector2(600, 400))
 
 func spawn_entity(entity: Object, location: Vector2) -> void:
-	var enemy_instance = entity.instantiate()
-	enemy_instance.scale = Vector2(1.6, 1.6)
-	enemy_instance.position = location
-	get_tree().current_scene.add_child(enemy_instance)
+	var entity_instance = entity.instantiate()
+	entity_instance.scale = Vector2(1.6, 1.6)
+	entity_instance.position = location
+	get_tree().current_scene.add_child(entity_instance)
 
 func spawn_enemy_shot(location: Vector2) -> void:
 	spawn_entity(TimedEnemyShot, location)

@@ -11,6 +11,8 @@
 [node name="Main" type="Node2D"]
 script = ExtResource("1_ya4ey")
 
+[node name="GameManager" type="Node" parent="."]
+
 [node name="YellowEnemyLeft" parent="." instance=ExtResource("4_jyhfs")]
 position = Vector2(180, 156.99997)
 scale = Vector2(1.6, 1.6)
