@@ -1,0 +1,57 @@
+[gd_scene load_steps=7 format=3 uid="uid://yel5285mpn4j"]
+
+[ext_resource type="Script" uid="uid://cwv0bks4bpdfi" path="res://scripts/main.gd" id="1_ya4ey"]
+[ext_resource type="PackedScene" uid="uid://deukvrlf8n08m" path="res://scenes/yellow_enemy.tscn" id="4_jyhfs"]
+[ext_resource type="PackedScene" uid="uid://buhxp6tfg2egi" path="res://scenes/player.tscn" id="5_tbgi4"]
+[ext_resource type="PackedScene" uid="uid://riyrcvkvvrlh" path="res://scenes/player_shot.tscn" id="6_tefeu"]
+[ext_resource type="PackedScene" uid="uid://m1yy1j6dwt00" path="res://scenes/kill_zone.tscn" id="8_tipki"]
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_85g3d"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_ya4ey")
+
+[node name="YellowEnemyLeft" parent="." instance=ExtResource("4_jyhfs")]
+position = Vector2(180, 156.99997)
+scale = Vector2(1.6, 1.6)
+
+[node name="YellowEnemyRight" parent="." instance=ExtResource("4_jyhfs")]
+position = Vector2(324, 156.99997)
+scale = Vector2(1.6, 1.6)
+
+[node name="Player" parent="." instance=ExtResource("5_tbgi4")]
+position = Vector2(375, 925)
+scale = Vector2(1.6, 1.6)
+
+[node name="PlayerShot" parent="." instance=ExtResource("6_tefeu")]
+position = Vector2(375, 892)
+scale = Vector2(1.6, 1.6)
+
+[node name="KillZoneTop" parent="." instance=ExtResource("8_tipki")]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="KillZoneTop"]
+position = Vector2(0, -20)
+rotation = 3.1415927
+shape = SubResource("WorldBoundaryShape2D_85g3d")
+
+[node name="Timer" type="Timer" parent="KillZoneTop"]
+
+[node name="KillZoneBottom" parent="." instance=ExtResource("8_tipki")]
+position = Vector2(0, 1030)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="KillZoneBottom"]
+shape = SubResource("WorldBoundaryShape2D_85g3d")
+
+[node name="Timer" type="Timer" parent="KillZoneBottom"]
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 2.0
+autostart = true
+
+[connection signal="area_entered" from="Player" to="Player" method="_on_area_entered"]
+[connection signal="destroyed" from="Player" to="PlayerShot" method="_on_player_destroyed"]
+[connection signal="fired" from="Player" to="PlayerShot" method="_on_player_fired"]
+[connection signal="moved" from="Player" to="PlayerShot" method="_on_player_moved"]
+[connection signal="respawn" from="Player" to="." method="_on_player_respawn"]
+[connection signal="reset" from="PlayerShot" to="Player" method="_on_player_shot_reset"]
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
