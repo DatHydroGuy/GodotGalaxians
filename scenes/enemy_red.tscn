@@ -1,0 +1,93 @@
+[gd_scene load_steps=12 format=3 uid="uid://cfiwry843xtq2"]
+
+[ext_resource type="Script" uid="uid://dncylj58geld6" path="res://Scripts/enemy_red.gd" id="1_vqd7r"]
+[ext_resource type="Texture2D" uid="uid://cvd64k4mtljwr" path="res://Assets/Sprites/Galaxians008.png" id="2_oup5d"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vqd7r"]
+atlas = ExtResource("2_oup5d")
+region = Rect2(32, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oup5d"]
+atlas = ExtResource("2_oup5d")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_irdpo"]
+atlas = ExtResource("2_oup5d")
+region = Rect2(64, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vseoo"]
+atlas = ExtResource("2_oup5d")
+region = Rect2(0, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_phri0"]
+atlas = ExtResource("2_oup5d")
+region = Rect2(32, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10cgq"]
+atlas = ExtResource("2_oup5d")
+region = Rect2(64, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a110k"]
+atlas = ExtResource("2_oup5d")
+region = Rect2(96, 96, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_vseoo"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vqd7r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oup5d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_irdpo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oup5d")
+}],
+"loop": true,
+"name": &"default",
+"speed": 2.5
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vseoo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_phri0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_10cgq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a110k")
+}],
+"loop": false,
+"name": &"explode",
+"speed": 7.5
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_01tjr"]
+radius = 7.5
+height = 24.0
+
+[node name="Enemy" type="CharacterBody2D" groups=["Enemy", "RedEnemies"]]
+script = ExtResource("1_vqd7r")
+enemy_type = 2
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_vseoo")
+autoplay = "default"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_01tjr")
+
+[node name="Muzzle" type="Node2D" parent="."]
+position = Vector2(0, -13)
+
+[node name="ShootTimer" type="Timer" parent="."]
+
+[connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_animation_finished"]
+[connection signal="timeout" from="ShootTimer" to="." method="_on_shoot_timer_timeout"]

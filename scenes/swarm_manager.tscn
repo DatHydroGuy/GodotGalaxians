@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3 uid="uid://bmj5vmin3qwwr"]
+
+[ext_resource type="Script" uid="uid://bwutresyme3vc" path="res://Scripts/swarm_manager.gd" id="1_00en6"]
+
+[node name="SwarmManager" type="Node"]
+script = ExtResource("1_00en6")
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 3.0
+autostart = true

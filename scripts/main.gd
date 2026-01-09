@@ -1,94 +1,165 @@
 extends Node2D
 
-const ENEMY_MIN_X = 36
-const ENEMY_MAX_X = 750 - ENEMY_MIN_X
-const ENEMY_X_DELTA = 48
-const ENEMY_Y_DELTA = 35
-const RED_ENEMY_Y = 199
-const PURPLE_ENEMY_Y = RED_ENEMY_Y + ENEMY_Y_DELTA
-const BLUE_ENEMY_MIN_Y = PURPLE_ENEMY_Y + ENEMY_Y_DELTA
+var player_scene: PackedScene = preload("res://scenes/player.tscn")
+var swarm_manager_scene: PackedScene = preload("res://Scenes/swarm_manager.tscn")
+var current_score: int
+var high_score: int
+var current_level: int
+var current_lives: int
+var extra_life: bool
+var additional_bosses_to_add: int = 0
+var player_instance: Node
+var swarm_manager: Node
 
-var RedEnemy = preload("res://scenes/galaxian_red.tscn")
-var PurpleEnemy = preload("res://scenes/galaxian_purple.tscn")
-var BlueEnemy = preload("res://scenes/galaxian_blue.tscn")
-var TimedEnemyShot = preload("res://scenes/enemy_shot.tscn")
-var Player = preload("res://scenes/player.tscn")
-var PlayerShot = preload("res://scenes/player_shot.tscn")
-var enemy_direction = 1	# this will determine whether the enemy swarm is moving left(-1) or right(1)
-var leftmost_enemy_x: int = 750		# used to check how far left the enemies can be moved
-var rightmost_enemy_x: int = 0		# used to check how far right the enemies can be moved
-@onready var yellow_enemy_left: CharacterBody2D = $YellowEnemyLeft
-@onready var yellow_enemy_right: CharacterBody2D = $YellowEnemyRight
+@onready var game_manager: Node = $GameManager
+@onready var player_score: Label = $CanvasLayer/TopPanel/PlayerScore
+@onready var hi_score: Label = $CanvasLayer/TopPanel/HiScore
+@onready var player_lives: HBoxContainer = $CanvasLayer/BottomPanel/PlayerLives
+@onready var level_flags: HBoxContainer = $CanvasLayer/BottomPanel/LevelFlags
+@onready var middle_panel: Panel = $CanvasLayer/MiddlePanel
+
 
 func _ready() -> void:
-	# Spawns the enemies so that neighbours are on a different animation frame
-	for x in 10:
-		if 2 <= x and x <= 7:	# only 6 reds
-			spawn_enemy(RedEnemy, ENEMY_MIN_X + ENEMY_X_DELTA * x, RED_ENEMY_Y, x % 4)
-		if 1 <= x and x <= 8:	# only 8 purples
-			spawn_enemy(PurpleEnemy, ENEMY_MIN_X + ENEMY_X_DELTA * x, PURPLE_ENEMY_Y, x % 4)
-		spawn_enemy(BlueEnemy, ENEMY_MIN_X + ENEMY_X_DELTA * x, BLUE_ENEMY_MIN_Y, x % 4)
-		spawn_enemy(BlueEnemy, ENEMY_MIN_X + ENEMY_X_DELTA * x, BLUE_ENEMY_MIN_Y + ENEMY_Y_DELTA, x % 4)
-		spawn_enemy(BlueEnemy, ENEMY_MIN_X + ENEMY_X_DELTA * x, BLUE_ENEMY_MIN_Y + 2 * ENEMY_Y_DELTA, x % 4)
-	spawn_enemy_shot(Vector2(600, 400))
-
-func spawn_enemy(enemy_type: Object, x: int, y: int, frame: int) -> void:
-	var enemy = enemy_type.instantiate()
-	add_child(enemy)
-	enemy.get_child(1).frame = frame
-	enemy.scale = Vector2(1.6, 1.6)
-	enemy.position = Vector2(x, y)
-	check_enemy_position(enemy.position)
-
-	# Add to groups based on type
-	if enemy_type == RedEnemy:
-		enemy.add_to_group("red_enemies")
-	elif enemy_type == PurpleEnemy:
-		enemy.add_to_group("purple_enemies")
-	elif enemy_type == BlueEnemy:
-		enemy.add_to_group("blue_enemies")
-
-func _process(_delta: float) -> void:
-	check_enemy_formation_bounds()
-	if leftmost_enemy_x <= ENEMY_MIN_X:
-		enemy_direction = 1
-	elif rightmost_enemy_x >= ENEMY_MAX_X:
-		enemy_direction = -1
-	for group in ["red_enemies", "purple_enemies", "blue_enemies"]:
-		for enemy in get_tree().get_nodes_in_group(group):
-			enemy.position.x += enemy_direction * 0.25
-	yellow_enemy_left.position.x += enemy_direction * 0.25
-	yellow_enemy_right.position.x += enemy_direction * 0.25
-
-func check_enemy_formation_bounds() -> void:
-	leftmost_enemy_x = 750
-	rightmost_enemy_x = 0
-	for group in ["red_enemies", "purple_enemies", "blue_enemies"]:
-		for enemy in get_tree().get_nodes_in_group(group):
-			check_enemy_position(enemy.position)
-
-func check_enemy_position(location: Vector2) -> void:
-	if location.x < leftmost_enemy_x:
-		leftmost_enemy_x = int(location.x)
-	if location.x > rightmost_enemy_x:
-		rightmost_enemy_x = int(location.x)
+	Globals.score_points.connect(_on_enemy_destroyed)
+	Globals.next_level.connect(_next_level)
+	Globals.escaped_boss.connect(_on_escaped_boss)
+	_reset_game()
 
 
-func _on_timer_timeout() -> void:
-	spawn_enemy_shot(Vector2(600, 400))
+func _reset_game() -> void:
+	Engine.time_scale = 1.0
+	current_level = 0
+	high_score = load_high_score()
+	hi_score.text = str(high_score)
+	current_score = 0
+	player_score.text = str(current_score)
+	current_lives = 3
+	extra_life = false
+	_update_lives()
+	_spawn_player()
+	_next_level()
 
-func spawn_entity(entity: Object, location: Vector2) -> void:
-	var entity_instance = entity.instantiate()
-	entity_instance.scale = Vector2(1.6, 1.6)
-	entity_instance.position = location
-	get_tree().current_scene.add_child(entity_instance)
 
-func spawn_enemy_shot(location: Vector2) -> void:
-	spawn_entity(TimedEnemyShot, location)
+func _update_lives() -> void:
+	var counter = current_lives - 1
+	for life in player_lives.get_children():
+		if counter > 0:
+			life.visible = true
+			counter -= 1
+		else:
+			life.visible = false
 
-#func spawn_player_shot(location: Vector2) -> void:
-	#spawn_entity(PlayerShot, location)
 
-func _on_player_respawn() -> void:
-	spawn_entity(Player, Vector2(375.0, 925.0))
-	spawn_entity(PlayerShot, Vector2(375.0, 892.0))
+func _on_escaped_boss() -> void:
+	additional_bosses_to_add += 1
+	if additional_bosses_to_add > 8:
+		additional_bosses_to_add = 8	# No more than 10 bosses
+
+
+func _next_level() -> void:
+	current_level += 1
+	# set game speed using Engine.time_scale
+	Engine.time_scale = 1.0 if current_level == 1 else 1.0 + (current_level - 1) * 0.01
+	for level in level_flags.get_children():
+		level.visible = false
+	var counter = current_level
+	if counter > 47:	# 48 is the maximum level displayed by flags
+		for level in level_flags.get_children():
+			level.visible = true
+		level_flags.get_child(0).visible = false
+	else:
+		var tens_flags_start_index = 9
+		while counter > 9:
+			level_flags.get_child(tens_flags_start_index).visible = true
+			tens_flags_start_index += 1
+			counter -= 10
+		for level in level_flags.get_children():
+			if counter > 0:
+				level.visible = true
+				counter -= 1
+	swarm_manager = swarm_manager_scene.instantiate()
+	swarm_manager.setup(Globals.VIEWPORT_WIDTH, additional_bosses_to_add)
+	swarm_manager.all_enemies_in_swarm.connect(_on_swarm_ready)
+	add_child(swarm_manager)
+	additional_bosses_to_add = 0
+
+
+func _on_swarm_ready() -> void:
+	if current_lives > 0:
+		player_instance.respawn_player()
+		if swarm_manager.swarm_timer.is_stopped():
+			swarm_manager.swarm_timer.start()
+	else:
+		swarm_manager.swarm_timer.stop()
+		if player_instance:
+			player_instance.queue_free.call_deferred()
+
+
+func _spawn_player() -> void:
+	player_instance = player_scene.instantiate()
+	player_instance.set_environment_details(Globals.VIEWPORT_WIDTH, Globals.PLAYER_SPAWN_POSITION)
+	player_instance.player_destroyed.connect(_on_player_destroyed)
+	add_child(player_instance)
+
+
+func _on_player_destroyed() -> void:
+	swarm_manager.reset_into_swarm()
+	current_lives -= 1
+	if current_lives == 0:
+		#TODO: (optional) allow user to enter initials for high score (and store them)
+		#TODO: (optional) store top 10 high scores?
+		middle_panel.visible = true
+	else:
+		_update_lives()
+
+
+func _on_enemy_destroyed(points: int) -> void:
+	current_score += points
+	player_score.text = str(current_score)
+	if current_score > high_score:
+		high_score = current_score
+		hi_score.text = str(high_score)
+	if current_score >= 7000 and not extra_life:
+		current_lives += 1
+		extra_life = true
+		_update_lives()
+
+
+func _notification(what):
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_high_score()
+		get_tree().quit()
+
+
+func save_high_score():
+	var save_file = FileAccess.open("user://highscore.save", FileAccess.WRITE)
+	save_file.store_32(high_score)
+
+
+func load_high_score():
+	if not FileAccess.file_exists("user://highscore.save"):
+		return 0 # Error! We don't have a save to load.
+	
+	var saved_high_score: int
+	var save_file = FileAccess.open("user://highscore.save", FileAccess.READ)
+	while save_file.get_position() < save_file.get_length():
+		saved_high_score = save_file.get_32()
+	
+	return saved_high_score
+
+
+func _on_play_again_button_pressed() -> void:
+	middle_panel.visible = false
+	
+	for enemy in get_tree().get_nodes_in_group("Enemy"):
+		enemy.queue_free()
+	
+	if swarm_manager:
+		remove_child(swarm_manager)
+		swarm_manager.queue_free()
+
+	_reset_game()
+
+
+func _on_exit_button_pressed() -> void:
+	get_tree().quit(0)

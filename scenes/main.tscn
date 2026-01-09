@@ -1,59 +1,314 @@
-[gd_scene load_steps=7 format=3 uid="uid://yel5285mpn4j"]
+[gd_scene load_steps=17 format=3 uid="uid://c1uuuknuq66my"]
 
-[ext_resource type="Script" uid="uid://cwv0bks4bpdfi" path="res://scripts/main.gd" id="1_ya4ey"]
-[ext_resource type="PackedScene" uid="uid://deukvrlf8n08m" path="res://scenes/yellow_enemy.tscn" id="4_jyhfs"]
-[ext_resource type="PackedScene" uid="uid://buhxp6tfg2egi" path="res://scenes/player.tscn" id="5_tbgi4"]
-[ext_resource type="PackedScene" uid="uid://riyrcvkvvrlh" path="res://scenes/player_shot.tscn" id="6_tefeu"]
-[ext_resource type="PackedScene" uid="uid://m1yy1j6dwt00" path="res://scenes/kill_zone.tscn" id="8_tipki"]
+[ext_resource type="Script" uid="uid://bp03a01ks3owb" path="res://Scripts/main.gd" id="1_jjgbg"]
+[ext_resource type="PackedScene" uid="uid://be3drbdx3lvvb" path="res://Scenes/game_manager.tscn" id="2_bo1nx"]
+[ext_resource type="PackedScene" uid="uid://1m2qbmlqajn8" path="res://Scenes/starfield.tscn" id="3_8gbba"]
+[ext_resource type="Texture2D" uid="uid://d01n2jodn742i" path="res://Assets/Sprites/GalaxiansExtras.png" id="4_jjvhh"]
+[ext_resource type="FontFile" uid="uid://by0nvprhgmrlq" path="res://Assets/Fonts/Galaxian1979.ttf" id="4_kry3j"]
+[ext_resource type="Script" uid="uid://3hcyl1ot6pqd" path="res://Scripts/one_up_label.gd" id="5_21xkr"]
 
-[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_85g3d"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8gbba"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="LabelSettings" id="LabelSettings_21xkr"]
+font = ExtResource("4_kry3j")
+font_size = 25
+
+[sub_resource type="LabelSettings" id="LabelSettings_6bp64"]
+font = ExtResource("4_kry3j")
+font_size = 25
+font_color = Color(0.8352941, 0.14117648, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_21xkr"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="LabelSettings" id="LabelSettings_344ge"]
+font = ExtResource("4_kry3j")
+font_size = 25
+font_color = Color(1, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6bp64"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jjvhh"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jjvhh"]
+atlas = ExtResource("4_jjvhh")
+region = Rect2(60, 32, 40, 32)
+margin = Rect2(-5, 0, -10, 0)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kry3j"]
+atlas = ExtResource("4_jjvhh")
+region = Rect2(40, 32, 16, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_21xkr"]
+atlas = ExtResource("4_jjvhh")
+region = Rect2(2, 34, 28, 28)
 
 [node name="Main" type="Node2D"]
-script = ExtResource("1_ya4ey")
+script = ExtResource("1_jjgbg")
 
-[node name="GameManager" type="Node" parent="."]
+[node name="GameManager" parent="." instance=ExtResource("2_bo1nx")]
 
-[node name="YellowEnemyLeft" parent="." instance=ExtResource("4_jyhfs")]
-position = Vector2(180, 156.99997)
-scale = Vector2(1.6, 1.6)
+[node name="Starfield" parent="." instance=ExtResource("3_8gbba")]
 
-[node name="YellowEnemyRight" parent="." instance=ExtResource("4_jyhfs")]
-position = Vector2(324, 156.99997)
-scale = Vector2(1.6, 1.6)
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
 
-[node name="Player" parent="." instance=ExtResource("5_tbgi4")]
-position = Vector2(375, 925)
-scale = Vector2(1.6, 1.6)
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer"]
+offset_right = 40.0
+offset_bottom = 40.0
 
-[node name="PlayerShot" parent="." instance=ExtResource("6_tefeu")]
-position = Vector2(375, 892)
-scale = Vector2(1.6, 1.6)
+[node name="TopPanel" type="Panel" parent="CanvasLayer"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 60.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_8gbba")
 
-[node name="KillZoneTop" parent="." instance=ExtResource("8_tipki")]
+[node name="OneUpLabel" type="Label" parent="CanvasLayer/TopPanel"]
+layout_mode = 0
+offset_left = 75.0
+offset_top = 5.0
+offset_right = 150.0
+offset_bottom = 31.0
+text = "1UP"
+label_settings = SubResource("LabelSettings_21xkr")
+vertical_alignment = 1
+script = ExtResource("5_21xkr")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="KillZoneTop"]
-position = Vector2(0, -20)
-rotation = 3.1415927
-shape = SubResource("WorldBoundaryShape2D_85g3d")
-
-[node name="Timer" type="Timer" parent="KillZoneTop"]
-
-[node name="KillZoneBottom" parent="." instance=ExtResource("8_tipki")]
-position = Vector2(0, 1030)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="KillZoneBottom"]
-shape = SubResource("WorldBoundaryShape2D_85g3d")
-
-[node name="Timer" type="Timer" parent="KillZoneBottom"]
-
-[node name="Timer" type="Timer" parent="."]
-wait_time = 2.0
+[node name="FlashTimer" type="Timer" parent="CanvasLayer/TopPanel/OneUpLabel"]
+wait_time = 0.25
 autostart = true
 
-[connection signal="area_entered" from="Player" to="Player" method="_on_area_entered"]
-[connection signal="destroyed" from="Player" to="PlayerShot" method="_on_player_destroyed"]
-[connection signal="fired" from="Player" to="PlayerShot" method="_on_player_fired"]
-[connection signal="moved" from="Player" to="PlayerShot" method="_on_player_moved"]
-[connection signal="respawn" from="Player" to="." method="_on_player_respawn"]
-[connection signal="reset" from="PlayerShot" to="Player" method="_on_player_shot_reset"]
-[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
+[node name="HiScoreLabel" type="Label" parent="CanvasLayer/TopPanel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -125.0
+offset_top = 5.0
+offset_right = 125.0
+offset_bottom = 31.0
+grow_horizontal = 2
+text = "HIGH SCORE"
+label_settings = SubResource("LabelSettings_21xkr")
+horizontal_alignment = 1
+
+[node name="PlayerScore" type="Label" parent="CanvasLayer/TopPanel"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -26.0
+offset_right = 175.0
+grow_vertical = 0
+text = "0"
+label_settings = SubResource("LabelSettings_6bp64")
+horizontal_alignment = 2
+
+[node name="HiScore" type="Label" parent="CanvasLayer/TopPanel"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -100.0
+offset_top = -26.0
+offset_right = 75.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "0"
+label_settings = SubResource("LabelSettings_6bp64")
+horizontal_alignment = 2
+
+[node name="MiddlePanel" type="Panel" parent="CanvasLayer"]
+visible = false
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -60.0
+offset_bottom = 64.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_21xkr")
+
+[node name="GameOverLabel" type="Label" parent="CanvasLayer/MiddlePanel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -20.0
+offset_right = 20.0
+offset_bottom = 23.0
+grow_horizontal = 2
+text = "Game Over"
+label_settings = SubResource("LabelSettings_344ge")
+
+[node name="PlayAgainButton" type="Button" parent="CanvasLayer/MiddlePanel"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 50.0
+offset_top = -34.0
+offset_right = 308.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0, 0, 1)
+theme_override_fonts/font = ExtResource("4_kry3j")
+theme_override_font_sizes/font_size = 25
+theme_override_styles/normal = SubResource("StyleBoxFlat_6bp64")
+text = "Play Again"
+
+[node name="ExitButton" type="Button" parent="CanvasLayer/MiddlePanel"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -308.0
+offset_top = -34.0
+offset_right = -50.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0, 0, 1)
+theme_override_fonts/font = ExtResource("4_kry3j")
+theme_override_font_sizes/font_size = 25
+theme_override_styles/normal = SubResource("StyleBoxFlat_6bp64")
+text = "Exit Game"
+
+[node name="BottomPanel" type="Panel" parent="CanvasLayer"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -45.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_jjvhh")
+
+[node name="PlayerLives" type="HBoxContainer" parent="CanvasLayer/BottomPanel"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = -1.0
+offset_right = 154.0
+offset_bottom = 44.0
+
+[node name="PlayerLife" type="TextureRect" parent="CanvasLayer/BottomPanel/PlayerLives"]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_jjvhh")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="PlayerLife2" type="TextureRect" parent="CanvasLayer/BottomPanel/PlayerLives"]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_jjvhh")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="PlayerLife3" type="TextureRect" parent="CanvasLayer/BottomPanel/PlayerLives"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+texture = SubResource("AtlasTexture_jjvhh")
+expand_mode = 3
+stretch_mode = 5
+
+[node name="LevelFlags" type="HBoxContainer" parent="CanvasLayer/BottomPanel"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -488.0
+offset_right = -20.0
+grow_horizontal = 0
+grow_vertical = 2
+alignment = 2
+
+[node name="LevelFlag" type="TextureRect" parent="CanvasLayer/BottomPanel/LevelFlags"]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_kry3j")
+expand_mode = 3
+
+[node name="LevelFlag2" type="TextureRect" parent="CanvasLayer/BottomPanel/LevelFlags"]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_kry3j")
+expand_mode = 3
+
+[node name="LevelFlag3" type="TextureRect" parent="CanvasLayer/BottomPanel/LevelFlags"]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_kry3j")
+expand_mode = 3
+
+[node name="LevelFlag4" type="TextureRect" parent="CanvasLayer/BottomPanel/LevelFlags"]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_kry3j")
+expand_mode = 3
+
+[node name="LevelFlag5" type="TextureRect" parent="CanvasLayer/BottomPanel/LevelFlags"]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_kry3j")
+expand_mode = 3
+
+[node name="LevelFlag6" type="TextureRect" parent="CanvasLayer/BottomPanel/LevelFlags"]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_kry3j")
+expand_mode = 3
+
+[node name="LevelFlag7" type="TextureRect" parent="CanvasLayer/BottomPanel/LevelFlags"]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_kry3j")
+expand_mode = 3
+
+[node name="LevelFlag8" type="TextureRect" parent="CanvasLayer/BottomPanel/LevelFlags"]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_kry3j")
+expand_mode = 3
+
+[node name="LevelFlag9" type="TextureRect" parent="CanvasLayer/BottomPanel/LevelFlags"]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_kry3j")
+expand_mode = 3
+
+[node name="TenFlag" type="TextureRect" parent="CanvasLayer/BottomPanel/LevelFlags"]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_21xkr")
+expand_mode = 3
+
+[node name="TenFlag2" type="TextureRect" parent="CanvasLayer/BottomPanel/LevelFlags"]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_21xkr")
+expand_mode = 3
+
+[node name="TenFlag3" type="TextureRect" parent="CanvasLayer/BottomPanel/LevelFlags"]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_21xkr")
+expand_mode = 3
+
+[node name="TenFlag4" type="TextureRect" parent="CanvasLayer/BottomPanel/LevelFlags"]
+visible = false
+layout_mode = 2
+texture = SubResource("AtlasTexture_21xkr")
+expand_mode = 3
+
+[connection signal="timeout" from="CanvasLayer/TopPanel/OneUpLabel/FlashTimer" to="CanvasLayer/TopPanel/OneUpLabel" method="_on_flash_timer_timeout"]
+[connection signal="pressed" from="CanvasLayer/MiddlePanel/PlayAgainButton" to="." method="_on_play_again_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/MiddlePanel/ExitButton" to="." method="_on_exit_button_pressed"]

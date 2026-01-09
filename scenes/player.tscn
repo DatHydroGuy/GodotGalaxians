@@ -1,91 +1,82 @@
-[gd_scene load_steps=13 format=3 uid="uid://buhxp6tfg2egi"]
+[gd_scene load_steps=10 format=3 uid="uid://lvtjvoxyw13a"]
 
-[ext_resource type="Script" uid="uid://c1kqykfqn4mrc" path="res://scripts/player.gd" id="1_g2els"]
-[ext_resource type="Texture2D" uid="uid://c800xco3mx26p" path="res://assets/Galaxians007.png" id="2_g2els"]
-[ext_resource type="Script" uid="uid://jlk1q0al16vh" path="res://scripts/state_machine.gd" id="3_qhqgy"]
-[ext_resource type="Script" uid="uid://cj6nrf20lvirm" path="res://scripts/alive_state.gd" id="4_dqkch"]
-[ext_resource type="Script" uid="uid://hxassekwqefa" path="res://scripts/explode_state.gd" id="5_qlg0r"]
+[ext_resource type="Script" uid="uid://vgo6trj0qmvy" path="res://Scripts/player.gd" id="1_cvnsp"]
+[ext_resource type="Texture2D" uid="uid://cn7f38gcysqwd" path="res://Assets/Sprites/Galaxians007.png" id="1_v0iea"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_qhqgy"]
-atlas = ExtResource("2_g2els")
+[sub_resource type="AtlasTexture" id="AtlasTexture_cvnsp"]
+atlas = ExtResource("1_v0iea")
 region = Rect2(0, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_dqkch"]
-atlas = ExtResource("2_g2els")
+[sub_resource type="AtlasTexture" id="AtlasTexture_v0iea"]
+atlas = ExtResource("1_v0iea")
 region = Rect2(64, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_qlg0r"]
-atlas = ExtResource("2_g2els")
+[sub_resource type="AtlasTexture" id="AtlasTexture_6t5aa"]
+atlas = ExtResource("1_v0iea")
 region = Rect2(128, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_tuyoq"]
-atlas = ExtResource("2_g2els")
+[sub_resource type="AtlasTexture" id="AtlasTexture_vgqql"]
+atlas = ExtResource("1_v0iea")
 region = Rect2(192, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_fjrip"]
-atlas = ExtResource("2_g2els")
+[sub_resource type="AtlasTexture" id="AtlasTexture_fkybt"]
+atlas = ExtResource("1_v0iea")
 region = Rect2(256, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_smehm"]
-atlas = ExtResource("2_g2els")
+[sub_resource type="AtlasTexture" id="AtlasTexture_x3wgy"]
+atlas = ExtResource("1_v0iea")
 region = Rect2(320, 0, 64, 64)
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_ur7pv"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_f60y1"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_qhqgy")
+"texture": SubResource("AtlasTexture_cvnsp")
+}, {
+"duration": 1.0,
+"texture": null
 }],
-"loop": true,
+"loop": false,
 "name": &"default",
 "speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_dqkch")
+"texture": SubResource("AtlasTexture_v0iea")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_qlg0r")
+"texture": SubResource("AtlasTexture_6t5aa")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_tuyoq")
+"texture": SubResource("AtlasTexture_vgqql")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_fjrip")
+"texture": SubResource("AtlasTexture_fkybt")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_smehm")
-}, {
-"duration": 5.0,
-"texture": null
+"texture": SubResource("AtlasTexture_x3wgy")
 }],
 "loop": false,
 "name": &"explode",
 "speed": 5.0
 }]
 
-[node name="Player" type="Area2D"]
-script = ExtResource("1_g2els")
+[node name="Player" type="CharacterBody2D" groups=["Player"]]
+script = ExtResource("1_cvnsp")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
-sprite_frames = SubResource("SpriteFrames_ur7pv")
+sprite_frames = SubResource("SpriteFrames_f60y1")
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." groups=["PlayerArea"]]
 polygon = PackedVector2Array(-2, -15, 2, -15, 6, -11, 6, -7, 10, -5, 12, -1, 12, 13, 10, 15, 2, 11, -2, 11, -10, 15, -12, 13, -12, -1, -10, -5, -6, -7, -6, -11)
 
-[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("starting_state")]
-script = ExtResource("3_qhqgy")
-starting_state = NodePath("AliveState")
+[node name="Muzzle" type="Node2D" parent="."]
+position = Vector2(0, -21)
 
-[node name="AliveState" type="Node" parent="StateMachine" node_paths=PackedStringArray("explode_state")]
-script = ExtResource("4_dqkch")
-explode_state = NodePath("../ExplodeState")
-animation_name = "default"
+[node name="Area2D" type="Area2D" parent="." groups=["PlayerArea"]]
 
-[node name="ExplodeState" type="Node" parent="StateMachine" node_paths=PackedStringArray("alive_state")]
-script = ExtResource("5_qlg0r")
-alive_state = NodePath("../AliveState")
-animation_name = "explode"
+[node name="CollisionPolygon2D2" type="CollisionPolygon2D" parent="Area2D" groups=["PlayerArea"]]
+polygon = PackedVector2Array(-2, -15, 2, -15, 6, -11, 6, -7, 10, -5, 12, -1, 12, 13, 10, 15, 2, 11, -2, 11, -10, 15, -12, 13, -12, -1, -10, -5, -6, -7, -6, -11)
 
-[connection signal="body_entered" from="." to="." method="_on_body_entered"]
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_animated_sprite_2d_animation_finished"]
+[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]
